@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cotizador de exportación · Sabores del Ande SAC</title>
+<style>
+  :root{
+    --verde:#2F5D3A; --verde-osc:#234a2d; --ambar:#F2A007; --ambar-claro:#FEF3D6;
+    --fondo:#F3F5F0; --tarjeta:#fff; --texto:#1d2a20; --suave:#5b6b5f; --borde:#d9e0d6; --error:#b3261e;
+    box-sizing:border-box;
+  }
+  *,*::before,*::after{box-sizing:inherit}
+  body{margin:0;background:var(--fondo);color:var(--texto);
+    font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  header{background:var(--verde);color:#fff;padding:20px 16px 26px;border-bottom:5px solid var(--ambar)}
+  header h1{margin:0;font-size:1.3rem;font-weight:700}
+  header p{margin:4px 0 0;font-size:.9rem;opacity:.85}
+  main{max-width:520px;margin:-14px auto 32px;padding:0 12px;display:grid;gap:12px}
+  .card{background:var(--tarjeta);border:1px solid var(--borde);border-radius:14px;padding:16px}
+  .card h2{margin:0 0 12px;font-size:1rem;color:var(--verde)}
+  label,.lbl{display:block;font-weight:600;font-size:.9rem;margin:12px 0 6px}
+  label:first-of-type,.lbl:first-of-type{margin-top:0}
+  select,input[type=number]{width:100%;min-height:48px;padding:10px 12px;font-size:16px;color:var(--texto);
+    background:#fff;border:1.5px solid var(--borde);border-radius:10px}
+  select:focus,input:focus,button:focus-visible,.seg input:focus-visible+span{outline:3px solid var(--ambar);outline-offset:1px}
+  input.invalido{border-color:var(--error)}
+  .ayuda{font-size:.82rem;color:var(--suave);margin:5px 0 0}
+  .error{font-size:.85rem;color:var(--error);margin:5px 0 0;font-weight:600}
+  .fila{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .seg label{margin:0}
+  .seg input{position:absolute;opacity:0;pointer-events:none}
+  .seg span{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:52px;
+    border:1.5px solid var(--borde);border-radius:10px;font-weight:700;cursor:pointer;text-align:center}
+  .seg small{font-weight:400;color:var(--suave);font-size:.75rem}
+  .seg input:checked+span{background:var(--verde);border-color:var(--verde);color:#fff}
+  .seg input:checked+span small{color:#d6e6d9}
+  .aviso{background:var(--ambar-claro);border-left:4px solid var(--ambar);border-radius:8px;
+    padding:8px 12px;font-size:.88rem;margin-top:12px}
+  table{width:100%;border-collapse:collapse}
+  td{padding:7px 0;border-bottom:1px solid var(--borde)}
+  td:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  tr.desc td:last-child{color:var(--verde);font-weight:600}
+  tr.total td{border:0;padding-top:14px;font-size:1.25rem;font-weight:800;color:var(--verde)}
+  .detalle{font-size:.85rem;color:var(--suave);margin:0 0 8px}
+  button{width:100%;min-height:52px;margin-top:14px;border:0;border-radius:12px;background:var(--ambar);
+    color:#2a1c00;font-size:1rem;font-weight:800;cursor:pointer}
+  button:active{transform:scale(.98)}
+  button:disabled{background:#e4e7e1;color:#8a948c;cursor:not-allowed}
+  #estado{min-height:1.3em;text-align:center;font-size:.9rem;font-weight:600;color:var(--verde);margin:8px 0 0}
+  #vacio{color:var(--suave);margin:0;font-size:.95rem}
+  .oculto{display:none}
+  footer{text-align:center;font-size:.78rem;color:var(--suave);padding:0 16px 24px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Sabores del Ande SAC</h1>
+  <p>Cotizador de exportación · snacks andinos</p>
+</header>
+
+<main>
+  <section class="card" aria-labelledby="t1">
+    <h2 id="t1">1. Producto y cantidad</h2>
+    <label for="producto">Producto (caja de 24 unid.)</label>
+    <select id="producto">
+      <option value="0">Aguaymanto 100 g · USD 52.80</option>
+      <option value="1">Trail mix 150 g · USD 64.80</option>
+      <option value="2">Quinua pop 80 g · USD 43.20</option>
+    </select>
+
+    <div class="fila">
+      <div>
+        <label for="cajas">Número de cajas</label>
+        <input id="cajas" type="number" inputmode="numeric" min="10" step="1" value="10" aria-describedby="e-cajas">
+      </div>
+      <div>
+        <label for="docs">Documentos (USD)</label>
+        <input id="docs" type="number" inputmode="decimal" min="0" step="0.01" value="25" aria-describedby="e-docs">
+      </div>
+    </div>
+    <p class="error oculto" id="e-cajas" role="alert"></p>
+    <p class="error oculto" id="e-docs" role="alert"></p>
+    <p class="ayuda">Mínimo 10 cajas. 5 % de descuento desde 50 cajas.</p>
+    <p class="aviso oculto" id="aviso"></p>
+  </section>
+
+  <section class="card" aria-labelledby="t2">
+    <h2 id="t2">2. Destino y modalidad</h2>
+    <label for="destino">Destino</label>
+    <select id="destino">
+      <option value="Chile">Chile · flete USD 6.50/caja</option>
+      <option value="México">México · flete USD 9.80/caja</option>
+    </select>
+
+    <div class="lbl" id="l-mod" style="margin-top:12px">Modalidad</div>
+    <div class="seg" role="radiogroup" aria-labelledby="l-mod">
+      <label><input type="radio" name="mod" value="FOB" checked><span>FOB<small>sin flete</small></span></label>
+      <label><input type="radio" name="mod" value="CFR"><span>CFR<small>con flete</small></span></label>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="t3" aria-live="polite">
+    <h2 id="t3">3. Cotización</h2>
+    <p id="vacio" class="oculto">Corrige los datos marcados en rojo para ver la cotización.</p>
+    <div id="resultado">
+      <p class="detalle" id="detalle"></p>
+      <table>
+        <tr><td>Subtotal</td><td id="r-sub"></td></tr>
+        <tr class="desc"><td id="r-desc-t">Descuento</td><td id="r-desc"></td></tr>
+        <tr><td id="r-fle-t">Flete</td><td id="r-fle"></td></tr>
+        <tr><td>Gastos de documentos</td><td id="r-doc"></td></tr>
+        <tr class="total"><td>TOTAL</td><td id="r-tot"></td></tr>
+      </table>
+    </div>
+    <button id="copiar" type="button">Copiar cotización</button>
+    <p id="estado" role="status"></p>
+  </section>
+</main>
+
+<footer>Precios ficticios en USD, solo referenciales. No se guardan datos.</footer>
+
+<script>
+(function(){
+  "use strict";
+  // Todo en centavos (enteros) para evitar errores de decimales.
+  var PRODUCTOS = [
+    {nombre:"Aguaymanto 100 g", cent:5280},
+    {nombre:"Trail mix 150 g",  cent:6480},
+    {nombre:"Quinua pop 80 g",  cent:4320}
+  ];
+  var FLETE = {"Chile":650, "México":980};
+  var MIN_CAJAS = 10, CAJAS_DESC = 50, PCT_DESC = 5;
+
+  var $ = function(id){ return document.getElementById(id); };
+  var textoActual = "";
+
+  function usd(cent){
+    return "USD " + (cent/100).toLocaleString("en-US",{minimumFractionDigits:2, maximumFractionDigits:2});
+  }
+
+  function validar(){
+    var errores = {cajas:"", docs:""};
+    var rawC = $("cajas").value.trim();
+    var cajas = Number(rawC);
+    if(rawC === "") errores.cajas = "Ingresa el número de cajas.";
+    else if(!isFinite(cajas)) errores.cajas = "Ingresa solo números en las cajas.";
+    else if(!Number.isInteger(cajas)) errores.cajas = "Las cajas deben ser un número entero, sin decimales.";
+    else if(cajas < MIN_CAJAS) errores.cajas = "El pedido mínimo es de " + MIN_CAJAS + " cajas.";
+
+    var rawD = $("docs").value.trim();
+    var docs = Number(rawD);
+    if(rawD === "") errores.docs = "Ingresa los gastos de documentos (puede ser 0).";
+    else if(!isFinite(docs)) errores.docs = "Los gastos de documentos deben ser un número.";
+    else if(docs < 0) errores.docs = "Los gastos de documentos no pueden ser negativos.";
+    else if(Math.abs(docs*100 - Math.round(docs*100)) > 1e-6) errores.docs = "Usa como máximo 2 decimales en los documentos.";
+
+    return {errores:errores, cajas:cajas, docsCent:Math.round(docs*100)};
+  }
+
+  function mostrarError(id, input, msg){
+    var el = $(id);
+    el.textContent = msg;
+    el.classList.toggle("oculto", !msg);
+    $(input).classList.toggle("invalido", !!msg);
+    $(input).setAttribute("aria-invalid", msg ? "true" : "false");
+  }
+
+  function calcular(){
+    var v = validar();
+    mostrarError("e-cajas","cajas",v.errores.cajas);
+    mostrarError("e-docs","docs",v.errores.docs);
+    $("estado").textContent = "";
+
+    var hayError = !!(v.errores.cajas || v.errores.docs);
+    $("resultado").classList.toggle("oculto", hayError);
+    $("vacio").classList.toggle("oculto", !hayError);
+    $("copiar").disabled = hayError;
+
+    var aviso = $("aviso");
+    if(!v.errores.cajas && v.cajas < CAJAS_DESC){
+      var faltan = CAJAS_DESC - v.cajas;
+      aviso.textContent = "Agrega " + faltan + (faltan===1?" caja más":" cajas más") + " y aplica " + PCT_DESC + " % de descuento.";
+      aviso.classList.remove("oculto");
+    } else aviso.classList.add("oculto");
+
+    if(hayError){ textoActual = ""; return; }
+
+    var p = PRODUCTOS[Number($("producto").value)];
+    var destino = $("destino").value;
+    var mod = document.querySelector('input[name="mod"]:checked').value;
+    var cajas = v.cajas;
+
+    var subtotal = p.cent * cajas;
+    var descuento = cajas >= CAJAS_DESC ? Math.round(subtotal * PCT_DESC / 100) : 0;
+    var flete = mod === "CFR" ? FLETE[destino] * cajas : 0;
+    var total = subtotal - descuento + flete + v.docsCent;
+
+    $("detalle").textContent = cajas + " × " + usd(p.cent) + " · " + p.nombre + " · " + destino + " (" + mod + ")";
+    $("r-sub").textContent = usd(subtotal);
+    $("r-desc-t").textContent = "Descuento (" + PCT_DESC + " %)";
+    $("r-desc").textContent = descuento ? "− " + usd(descuento) : usd(0);
+    $("r-fle-t").textContent = mod === "CFR" ? "Flete (" + usd(FLETE[destino]) + "/caja)" : "Flete (FOB: no incluido)";
+    $("r-fle").textContent = usd(flete);
+    $("r-doc").textContent = usd(v.docsCent);
+    $("r-tot").textContent = usd(total);
+
+    var hoy = new Date();
+    var fecha = ("0"+hoy.getDate()).slice(-2)+"/"+("0"+(hoy.getMonth()+1)).slice(-2)+"/"+hoy.getFullYear();
+    textoActual = [
+      "*Cotización – Sabores del Ande SAC*",
+      "Fecha: " + fecha,
+      "",
+      "Producto: " + p.nombre + " (caja x 24 unid.)",
+      "Cantidad: " + cajas + " cajas × " + usd(p.cent),
+      "Destino: " + destino,
+      "Modalidad: " + mod + (mod==="CFR" ? " (incluye flete)" : " (sin flete)"),
+      "",
+      "Subtotal: " + usd(subtotal),
+      descuento ? "Descuento (" + PCT_DESC + " %): − " + usd(descuento) : "Descuento: " + usd(0),
+      "Flete: " + usd(flete),
+      "Gastos de documentos: " + usd(v.docsCent),
+      "*TOTAL: " + usd(total) + "*",
+      "",
+      "Precios en USD, referenciales."
+    ].join("\n");
+  }
+
+  function copiarFallback(texto){
+    var ta = document.createElement("textarea");
+    ta.value = texto; ta.setAttribute("readonly","");
+    ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select(); ta.setSelectionRange(0, texto.length);
+    var ok = false;
+    try{ ok = document.execCommand("copy"); }catch(e){}
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  function avisar(msg, esError){
+    var e = $("estado");
+    e.textContent = msg;
+    e.style.color = esError ? "var(--error)" : "var(--verde)";
+  }
+
+  $("copiar").addEventListener("click", function(){
+    if(!textoActual){ avisar("Corrige los datos antes de copiar.", true); return; }
+    var fallo = function(){
+      if(copiarFallback(textoActual)) avisar("¡Cotización copiada! Pégala en WhatsApp.");
+      else avisar("No se pudo copiar. Mantén presionado el texto y cópialo manualmente.", true);
+    };
+    if(navigator.clipboard && window.isSecureContext){
+      navigator.clipboard.writeText(textoActual).then(function(){
+        avisar("¡Cotización copiada! Pégala en WhatsApp.");
+      }, fallo);
+    } else fallo();
+  });
+
+  ["producto","cajas","docs","destino"].forEach(function(id){
+    $(id).addEventListener("input", calcular);
+    $(id).addEventListener("change", calcular);
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('input[name="mod"]'), function(r){
+    r.addEventListener("change", calcular);
+  });
+  calcular();
+})();
+</script>
+</body>
+</html>
